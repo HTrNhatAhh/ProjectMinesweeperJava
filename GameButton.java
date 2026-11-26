@@ -1,91 +1,58 @@
 import java.awt.Color;
-import java.awt.Point;
+import java.awt.Font;
+import java.awt.Insets;
+
 import javax.swing.JButton;
 
+/**
+ * Nut hien thi cho mot Cell. Chi lo viec ve (chu va mau), khong chua luat choi.
+ */
 public class GameButton extends JButton {
-    private boolean isBomb = false;
-    private Point position = null;
-    private int bombCount = 0;
-    private State state = State.Initial;
+    private static final Color COVERED = new Color(255, 255, 153);
 
-    public void setState(State state) {
-        this.state = state;
-        if (getBombCount() == 0 && !isBomb) {
-            setEnabled(false);
+    private final Cell cell;
+
+    public GameButton(Cell cell) {
+        this.cell = cell;
+        setMargin(new Insets(0, 0, 0, 0));
+        setFocusable(false);
+        setOpaque(true);
+        setFont(getFont().deriveFont(Font.BOLD, 14f));
+    }
+
+    public Cell getCell() {
+        return cell;
+    }
+
+    /** Cap nhat chu va mau theo trang thai hien tai cua Cell. */
+    public void update(boolean showMines) {
+        switch (cell.getState()) {
+            case Initial:
+                setText("");
+                setBackground(showMines && cell.isBomb() ? Color.MAGENTA : COVERED);
+                break;
+            case Marked:
+                setText("\u00B6");
+                setBackground(COVERED);
+                break;
+            case WrongMarked:
+                setText("X");
+                setBackground(Color.ORANGE);
+                break;
+            case Clicked:
+                if (cell.isBomb()) {
+                    setText("*");
+                    setBackground(Color.RED);
+                } else if (cell.getAdjacentBombs() > 0) {
+                    setText(String.valueOf(cell.getAdjacentBombs()));
+                    setBackground(Color.GREEN);
+                } else {
+                    setText("");
+                    setBackground(Color.LIGHT_GRAY);
+                }
+                break;
+            default:
+                break;
         }
-    }
-
-    public State getState() {
-        return state;
-    }
-
-    public int getBombCount() {
-        return bombCount;
-    }
-
-    public void setBombCount(int bombCount) {
-        this.bombCount = bombCount;
-    }
-
-    public GameButton(Point position) {
-        setPosition(position);
-        setText(position.toString());
-    }
-
-    public Point getPosition() {
-        return position;
-    }
-
-    public void setPosition(Point position) {
-        this.position = position;
-    }
-
-    public boolean isBomb() {
-        return isBomb;
-    }
-
-    public void setBomb(boolean isBomb) {
-        this.isBomb = isBomb;
-    }
-
-    @Override
-    public String getText() {
-        if (state == State.Initial) {
-            return "";
-        }
-        if (state == State.Marked) {
-            return "\u00B6";
-        }
-        if (state == State.Clicked) {
-            if (isBomb) {
-                return "<html><font size='16'><b>*</b></font></html>";
-            } else {
-                if (getBombCount() > 0)
-                    return getBombCount() + "";
-                else
-                    return "";
-            }
-        }
-        if (state == State.WrongMarked) {
-            return "X";
-        }
-        return super.getText();
-    }
-
-    @Override
-    public Color getBackground() {
-        if (state == State.Clicked && isBomb) {
-            return Color.RED;
-        }
-        if (isBomb) {
-            return Color.MAGENTA;
-        }
-        if (state == State.Clicked && getBombCount() > 0) {
-            return Color.GREEN;
-        }
-        if (isEnabled()) {
-            return Color.YELLOW.brighter();
-        }
-        return super.getBackground();
     }
 }
